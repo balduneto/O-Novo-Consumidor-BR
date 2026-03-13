@@ -1,0 +1,579 @@
+import React, { useState } from 'react';
+import { 
+  BrainCircuit, 
+  Users, 
+  Activity, 
+  ChevronRight, 
+  RefreshCcw, 
+  Target, 
+  Layers, 
+  ArrowRight,
+  ShieldAlert,
+  Wallet,
+  Clock,
+  Info,
+  Globe,
+  Sparkles,
+  TrendingUp,
+  BookOpen
+} from 'lucide-react';
+
+// --- COMPONENTES DE UI ---
+
+const SectionIntro = ({ title, description, icon: Icon }) => (
+  <div className="mb-8 max-w-4xl">
+    <h2 className="text-3xl font-black text-slate-900 flex items-center gap-3 mb-4 tracking-tight">
+      {Icon && <Icon className="w-8 h-8 text-indigo-600" />}
+      {title}
+    </h2>
+    <p className="text-lg text-slate-600 leading-relaxed font-medium">
+      {description}
+    </p>
+  </div>
+);
+
+const DataSource = ({ text }) => (
+  <div className="flex items-center gap-1.5 mt-3 pt-3 border-t border-slate-100">
+    <Info className="w-3.5 h-3.5 text-slate-400" />
+    <span className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider">{text}</span>
+  </div>
+);
+
+const DidacticNote = ({ text }) => (
+  <div className="bg-slate-50 p-3 rounded-lg border border-slate-100 mt-2 mb-3">
+    <p className="text-xs text-slate-600 leading-relaxed"><span className="font-bold text-indigo-600">Nota:</span> {text}</p>
+  </div>
+);
+
+// --- DADOS (Extraídos dos Relatórios) ---
+
+const kpiData = [
+  { 
+    icon: Wallet, 
+    label: "Renda e Orçamento Restrito", 
+    value: "43,5%", 
+    note: "Mais de quatro em cada dez brasileiros operam no limite financeiro. O consumo torna-se altamente seletivo, focado na necessidade e na ausência de fricção.",
+    desc: "da população vive com até 1 salário mínimo.",
+    source: "Serasa Experian - Anuário Mosaic 2026"
+  },
+  { 
+    icon: Activity, 
+    label: "Custo do Capital", 
+    value: "-2,1%", 
+    note: "A taxa de juros (Selic) dita o ritmo. Famílias e empresas pagam mais ao sistema do que recebem, travando o consumo por impulso e exigindo 'foco no comportamento'.",
+    desc: "Fluxo financeiro líquido negativo em relação ao PIB.",
+    source: "FGV In Company - Cenários Econômicos"
+  },
+  { 
+    icon: Clock, 
+    label: "A Reinvenção das Gerações (60+)", 
+    value: "57,4%", 
+    note: "O conceito de 'Healthspan' (vida saudável) substitui o 'Lifespan'. O público 60+ possui alto LTV (Lifetime Value) e consome acima da média em farmácia, casa e eletrônicos.",
+    desc: "Crescimento da população com 65+ anos (2010-2022).",
+    source: "Globo Tendências / Serasa Mosaic"
+  },
+  { 
+    icon: BrainCircuit, 
+    label: "IA como Mediadora Afetiva", 
+    value: "58%", 
+    note: "O 'Oráculo de Bolso'. Num cenário de exaustão e solidão (Jovencentrismo), a IA assume o papel de conselheira, reduzindo a fricção emocional.",
+    desc: "dos brasileiros usam IA como conselheira pessoal.",
+    source: "Globo - Tendências 2026"
+  }
+];
+
+const culturalTrends = [
+  {
+    title: "O Policonsumidor Flexível",
+    icon: RefreshCcw,
+    desc: "A Black Friday virou ferramenta de planejamento, não de impulso. O consumidor pesquisa intensamente, migra para marcas próprias e exige conveniência omnicanal real.",
+    note: "O consumo deixa de ser guiado apenas por preço e passa a integrar variáveis como ansiedade climática, saúde mental e hiper-informação algorítmica.",
+    source: "Globo Tendências / Box1824"
+  },
+  {
+    title: "Terceiros Lugares & Comunidades",
+    icon: Users,
+    desc: "Grupos de corrida, igrejas e cafés ganham valor vital. Em um mundo hiperdigitalizado, a socialização física torna-se um 'luxo' necessário contra o isolamento.",
+    note: "As marcas precisam ir além da transação e criar 'espaços de pertencimento' para dialogar com consumidores exaustos.",
+    source: "Globo Tendências 2026"
+  },
+  {
+    title: "A Identidade do Consumo",
+    icon: Sparkles,
+    desc: "Consumir não é apenas uma troca financeira; é a principal linguagem de pertencimento, expressão e formação de identidade na sociedade contemporânea.",
+    note: "Até o ato de 'não consumir' (de-influencing, minimalismo) é uma atitude carregada de significados e valores.",
+    source: "Box1824 - A Alma do Consumo"
+  }
+];
+
+const mosaicClusters = [
+  { name: "Nova Economia e Autônomos (D)", percent: 19.6, color: "bg-indigo-600", desc: "Renda variável, flexibilidade financeira." },
+  { name: "Futuro em Construção (F)", percent: 14.2, color: "bg-indigo-500", desc: "Famílias jovens, ascensão aspiracional." },
+  { name: "Pilares da Economia (H)", percent: 12.8, color: "bg-indigo-400", desc: "Base produtiva tradicional, previsibilidade." },
+  { name: "Em Busca de Apoio (I)", percent: 12.7, color: "bg-indigo-300", desc: "Vulnerabilidade, foco no curto prazo." },
+  { name: "Aposentados e Planejadores (G)", percent: 11.2, color: "bg-blue-400", desc: "Economia prateada, estabilidade e bem-estar." },
+  { name: "Sinergia Regional (E)", percent: 9.3, color: "bg-blue-300", desc: "Perfis maduros, resilientes e regionalizados." },
+  { name: "Outros (A, B, C, J)", percent: 20.2, color: "bg-slate-200", desc: "Elites econômicas e jovens conectados." }
+];
+
+// --- TAB COMPONENTES ---
+
+const PanoramaTab = () => (
+  <div className="animate-fade-in space-y-16">
+    <SectionIntro 
+      title="Panorama Estratégico" 
+      description="Esta seção consolida as principais macrotendências demográficas, econômicas e tecnológicas. Os dados apontam para um Brasil em profunda reconfiguração, onde a estabilidade financeira é a exceção e o consumo assume novos contornos."
+      icon={Globe}
+    />
+
+    {/* KPI Cards */}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {kpiData.map((stat, idx) => (
+        <div key={idx} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center mb-5">
+              <stat.icon className="w-6 h-6 text-indigo-600" />
+            </div>
+            <h3 className="text-4xl font-black text-slate-900 mb-2 tracking-tight">{stat.value}</h3>
+            <p className="text-base font-bold text-slate-800 mb-2">{stat.label}</p>
+            <p className="text-sm text-slate-500 leading-relaxed mb-4">{stat.desc}</p>
+            <DidacticNote text={stat.note} />
+          </div>
+          <DataSource text={stat.source} />
+        </div>
+      ))}
+    </div>
+
+    {/* Clusters Chart */}
+    <div className="bg-white p-8 md:p-10 rounded-3xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col lg:flex-row gap-12 items-center">
+        <div className="w-full lg:w-5/12">
+          <h2 className="text-2xl font-black text-slate-900 mb-4 tracking-tight">A Pirâmide em Transição</h2>
+          <p className="text-slate-600 mb-6 leading-relaxed text-lg">
+            O mercado brasileiro não é movido pelos extremos. Cerca de <strong>60% da população</strong> concentra-se em clusters de transição (Mosaic), equilibrando aspiração com restrições orçamentárias severas.
+          </p>
+          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+            <p className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-2">
+              <ShieldAlert className="w-5 h-5 text-indigo-600"/> Insight de Mercado
+            </p>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Apenas <strong>3,5%</strong> da população tem renda acima de 10 salários mínimos (Super-ricos). Estratégias que ignoram o "meio da pirâmide" (foco em flexibilidade e clareza) perdem escala. O foco não deve ser apenas demográfico, mas comportamental.
+            </p>
+            <DataSource text="Serasa Experian - Mosaic 2026" />
+          </div>
+        </div>
+        <div className="w-full lg:w-7/12 space-y-5">
+          {mosaicClusters.map((cluster, idx) => (
+            <div key={idx} className="relative group">
+              <div className="flex mb-2 items-end justify-between">
+                <div>
+                  <span className="text-sm font-bold text-slate-800">
+                    {cluster.name}
+                  </span>
+                  <p className="text-xs text-slate-500 mt-0.5">{cluster.desc}</p>
+                </div>
+                <div className="text-right">
+                  <span className="text-lg font-black text-slate-900">
+                    {cluster.percent}%
+                  </span>
+                </div>
+              </div>
+              <div className="overflow-hidden h-3 text-xs flex rounded-full bg-slate-100 border border-slate-200">
+                <div style={{ width: `${cluster.percent}%` }} className={`shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center ${cluster.color} transition-all duration-1000 ease-out group-hover:brightness-110`}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {/* Cultural Trends */}
+    <div>
+      <h2 className="text-2xl font-black text-slate-900 mb-6 tracking-tight">Sinais Culturais & Consumo</h2>
+      <div className="grid md:grid-cols-3 gap-6">
+        {culturalTrends.map((trend, idx) => (
+          <div key={idx} className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-600 transition-colors duration-300 flex flex-col justify-between">
+            <div>
+              <div className="w-12 h-12 bg-slate-900 text-white rounded-full flex items-center justify-center mb-6">
+                <trend.icon className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-black text-slate-900 mb-3">{trend.title}</h3>
+              <p className="text-sm text-slate-600 mb-4 leading-relaxed">{trend.desc}</p>
+              <DidacticNote text={trend.note} />
+            </div>
+            <DataSource text={trend.source} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const CLATab = () => {
+  const [activeLayer, setActiveLayer] = useState(0);
+  
+  const layers = [
+    {
+      title: "1. Litania (A Superfície)",
+      subtitle: "Os sintomas visíveis, as manchetes dos jornais.",
+      color: "bg-white",
+      border: "border-slate-200",
+      content: "O que vemos nas manchetes do dia a dia: 'A Inteligência Artificial vai acabar com os empregos criativos', 'As pessoas compram em fast-fashion (Shein) mas exigem que as marcas sejam sustentáveis', 'A Black Friday não gera mais compras por impulso, virou compra de reposição de supermercado'.",
+      didactic: "A Litania é o nível mais raso de análise. Basear estratégias de marketing apenas na litania leva a campanhas reativas e táticas de curto prazo."
+    },
+    {
+      title: "2. Causas Sistêmicas",
+      subtitle: "Estruturas econômicas, sociais e tecnológicas.",
+      color: "bg-slate-50",
+      border: "border-slate-300",
+      content: "Taxas de juros (Selic) estruturalmente altas e fluxo de crédito negativo esmagam a renda disponível. A população envelhece rapidamente, mudando o centro de gravidade do consumo. A arquitetura da Web de buscas (SEO) entra em colapso diante de IAs generativas que dão respostas diretas (Zero-Click Searches).",
+      didactic: "Aqui entendemos o 'porquê'. O comportamento do consumidor não é um capricho, mas uma adaptação a um sistema restritivo (dados da FGV e Serasa)."
+    },
+    {
+      title: "3. Visão de Mundo (Paradigmas)",
+      subtitle: "Como as pessoas enxergam a realidade.",
+      color: "bg-slate-800",
+      border: "border-slate-700",
+      textColor: "text-white",
+      content: "A sociedade sofre de 'Crossnostalgia' (saudade de tempos que não viveram) e exaustão pandêmica/climática. O consumo deixou de ser uma mera transação financeira; é a última linguagem de pertencimento identitário e controle que restou frente à incerteza global. Querem proteção e utilidade real.",
+      didactic: "Paradigmas revelam que a marca não vende um produto, vende uma 'visão de mundo'. O Policonsumidor (Globo) exige flexibilidade porque seu mundo é fluido."
+    },
+    {
+      title: "4. Mitos & Metáforas (A Raiz)",
+      subtitle: "As crenças e narrativas do inconsciente coletivo.",
+      color: "bg-indigo-900",
+      border: "border-indigo-800",
+      textColor: "text-white",
+      content: "O Mito do 'Oráculo de Bolso': a delegação da nossa inteligência emocional e decisória para a IA. Transição do antigo mito de 'Ter para Ser' para a busca visceral pelo 'Oásis Offline' — a necessidade de atrito, cuidado humano real e pertencimento a uma 'tribo' em um mundo hiper-sintético.",
+      didactic: "As metáforas mais profundas mostram que inovar, paradoxalmente, pode significar oferecer mais humanidade e menos digitalização forçada (insights Box1824)."
+    }
+  ];
+
+  return (
+    <div className="animate-fade-in max-w-4xl mx-auto">
+      <SectionIntro 
+        title="Análise Causal em Camadas (CLA)" 
+        description="A metodologia CLA (Causal Layered Analysis) é uma ferramenta de Foresight que nos permite ir além dos dados superficiais, desconstruindo o presente em quatro níveis de profundidade para desenhar futuros mais robustos."
+        icon={Layers}
+      />
+
+      <div className="space-y-4 mt-8 relative pb-10">
+        {/* Linha conectora de profundidade */}
+        <div className="absolute left-6 top-10 bottom-14 w-1 bg-gradient-to-b from-slate-200 via-slate-400 to-indigo-600 rounded-full hidden md:block z-0"></div>
+
+        {layers.map((layer, index) => (
+          <div 
+            key={index}
+            onClick={() => setActiveLayer(index)}
+            className={`relative z-10 cursor-pointer transition-all duration-500 ease-in-out border-2 rounded-2xl overflow-hidden shadow-sm ${layer.color} ${layer.border} ${activeLayer === index ? 'ring-4 ring-indigo-500/20 scale-[1.02] shadow-xl' : 'hover:scale-[1.01] opacity-90'}`}
+            style={{ marginLeft: `${index * 4}%` }}
+          >
+            <div className={`p-6 md:p-8 flex justify-between items-center ${layer.textColor || 'text-slate-900'}`}>
+              <div>
+                <h3 className="text-xl md:text-2xl font-black tracking-tight">{layer.title}</h3>
+                <p className={`text-sm mt-1 font-medium ${layer.textColor ? 'text-slate-300' : 'text-slate-500'}`}>{layer.subtitle}</p>
+              </div>
+              <ChevronRight className={`w-8 h-8 transition-transform duration-500 ${activeLayer === index ? 'rotate-90' : ''}`} />
+            </div>
+            
+            <div className={`px-6 md:px-8 pb-8 transition-all duration-500 ${activeLayer === index ? 'block' : 'hidden'} ${layer.textColor || 'text-slate-700'}`}>
+              <div className={`pt-6 border-t ${layer.textColor ? 'border-white/20' : 'border-black/10'}`}>
+                <p className="text-lg leading-relaxed font-medium mb-6">{layer.content}</p>
+                <div className={`p-4 rounded-xl border ${layer.textColor ? 'bg-white/10 border-white/20 text-slate-200' : 'bg-indigo-50 border-indigo-100 text-slate-700'}`}>
+                  <p className="text-sm flex items-start gap-2">
+                    <BookOpen className={`w-5 h-5 flex-shrink-0 ${layer.textColor ? 'text-indigo-300' : 'text-indigo-600'}`} />
+                    <span><strong>Lente Metodológica:</strong> {layer.didactic}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const SimulatorTab = () => {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const questions = [
+    {
+      q: "Qual será a diretriz principal da sua marca diante das mudanças demográficas (até 2030)?",
+      options: [
+        { text: "Foco total na automação e eficiência de custos, focando nos nativos digitais (Gen Z).", value: "H1" },
+        { text: "Criação de comunidades híbridas e adaptação de design para a Geração 60+ (Economia Prateada).", value: "H2" },
+        { text: "Transição agressiva para um modelo de 'Serviço/Acesso' (fim da posse de produtos físicos).", value: "H3" }
+      ]
+    },
+    {
+      q: "Como sua operação lidará com a saturação de IA e a 'Ansiedade Climática'?",
+      options: [
+        { text: "Uso de IA para descontos preditivos agressivos, focando no alívio de orçamento de curto prazo.", value: "H1" },
+        { text: "Investimento em lojas físicas como 'Terceiros Lugares', valorizando o atendimento humano e o bem-estar.", value: "H2" },
+        { text: "Transparência radical via blockchain da cadeia produtiva e engajamento ativista.", value: "H3" }
+      ]
+    },
+    {
+      q: "Na era da Web dominada por IAs conversacionais (Zero-click), qual é sua tática de aquisição?",
+      options: [
+        { text: "Otimizar o funil tradicional e focar em marketplaces como canais principais.", value: "H1" },
+        { text: "Construir confiança relacional profunda para que os consumidores procurem a marca diretamente.", value: "H2" },
+        { text: "Transformar clientes em co-criadores de dados soberanos, criando um ecossistema fechado.", value: "H3" }
+      ]
+    }
+  ];
+
+  const handleAnswer = (val) => {
+    const newAnswers = [...answers, val];
+    setAnswers(newAnswers);
+    setStep(step + 1);
+  };
+
+  const getResult = () => {
+    const counts = { H1: 0, H2: 0, H3: 0 };
+    answers.forEach(a => counts[a]++);
+    const max = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+
+    const outcomes = {
+      H1: {
+        title: "Horizonte 1: O Futuro Provável (Até 2031)",
+        subtitle: "A Era da Otimização, Preço e Sobrevivência.",
+        desc: "Sua marca está ancorada nas tendências econômicas imediatas (FGV/Serasa). Você compreende que a maioria do Brasil opera no limite orçamentário e busca conveniência rápida. A IA é vista primariamente como ferramenta de redução de custos.",
+        action: "Dica Estratégica: Simplifique brutalmente a jornada de compra. A lealdade será transacional. Prepare seus dados e catálogos para serem facilmente lidos e recomendados por 'Agentes de IA' (Chatbots de terceiros que farão as compras pelos usuários)."
+      },
+      H2: {
+        title: "Horizonte 2: O Futuro Plausível (Até 2036)",
+        subtitle: "A Era Prateada e o Premium Humano.",
+        desc: "Você está alinhado às transições culturais mais profundas (Globo/Box1824). Acredita que, num mar de conteúdo sintético gerado por IA, a 'fricção humana', a confiança e as interações offline serão os verdadeiros artigos de luxo. A Economia Prateada (60+) é o centro do seu LTV.",
+        action: "Dica Estratégica: Pare de tratar a idade como limite. Adote 'Design Inclusivo Universal'. Transforme suas lojas físicas em Oásis de experiência e construção de comunidade (Terceiros Lugares), fugindo da guerra de preços do varejo digital commoditizado."
+      },
+      H3: {
+        title: "Horizonte 3: O Futuro Radical (Até 2046)",
+        subtitle: "Pós-Consumismo, Soberania e Adaptação.",
+        desc: "Sua visão projeta uma disrupção sistêmica. Você antecipa os limites do consumo desenfreado em face dos choques climáticos e da economia de acesso. O modelo tradicional de 'posse' dá lugar ao 'uso contínuo', com alta sensibilidade à soberania de dados.",
+        action: "Dica Estratégica: Repense o núcleo do seu negócio. Se você vende produtos, como pode vendê-los como assinatura circular? Posicione-se radicalmente na agenda ESG com provas matemáticas, não apenas narrativas."
+      }
+    };
+
+    return outcomes[max];
+  };
+
+  const resetQuiz = () => {
+    setStep(0);
+    setAnswers([]);
+  };
+
+  return (
+    <div className="animate-fade-in max-w-4xl mx-auto">
+      <SectionIntro 
+        title="Simulador de Horizontes" 
+        description="Esta ferramenta utiliza a metodologia 'Cone de Futuros'. A partir de suas escolhas estratégicas diante dos dilemas apontados pelos estudos (FGV, Globo, Box1824), simulamos em qual horizonte temporal sua marca está se posicionando."
+        icon={TrendingUp}
+      />
+
+      <div className="mt-8">
+        {step < questions.length ? (
+          <div className="bg-white p-8 md:p-12 rounded-3xl border border-slate-200 shadow-xl relative overflow-hidden">
+            {/* Progress */}
+            <div className="flex justify-between items-center mb-10 relative z-10">
+              <span className="text-sm font-black text-indigo-600 uppercase tracking-widest">
+                Decisão {step + 1} de {questions.length}
+              </span>
+              <div className="flex gap-2">
+                {questions.map((_, idx) => (
+                  <div key={idx} className={`h-2.5 w-10 rounded-full transition-colors duration-500 ${idx <= step ? 'bg-indigo-600' : 'bg-slate-100'}`} />
+                ))}
+              </div>
+            </div>
+            
+            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-10 leading-snug relative z-10">
+              {questions[step].q}
+            </h2>
+            
+            <div className="space-y-4 relative z-10">
+              {questions[step].options.map((opt, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleAnswer(opt.value)}
+                  className="w-full text-left p-6 md:p-8 rounded-2xl border-2 border-slate-100 hover:border-indigo-600 hover:bg-indigo-50 hover:shadow-lg transition-all duration-300 group flex items-center justify-between"
+                >
+                  <span className="text-lg font-medium text-slate-700 group-hover:text-indigo-900 pr-6">{opt.text}</span>
+                  <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center group-hover:bg-indigo-600 group-hover:border-indigo-600 transition-colors flex-shrink-0">
+                    <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-white transition-colors" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="bg-slate-900 text-white p-8 md:p-14 rounded-3xl shadow-2xl relative overflow-hidden animate-fade-in border border-slate-800">
+            {/* BG Decoration */}
+            <div className="absolute top-0 right-0 -mr-20 -mt-20 text-indigo-500/10 pointer-events-none">
+              <Target className="w-96 h-96" />
+            </div>
+            
+            <div className="relative z-10">
+              <div className="inline-block py-1.5 px-4 rounded-full bg-indigo-500/20 text-indigo-300 text-sm font-bold mb-8 border border-indigo-500/30 uppercase tracking-widest">
+                Seu Posicionamento Estratégico
+              </div>
+              <h2 className="text-4xl md:text-5xl font-black mb-4 tracking-tight">{getResult().title}</h2>
+              <h3 className="text-2xl text-indigo-400 font-medium mb-8 pb-8 border-b border-white/10">{getResult().subtitle}</h3>
+              
+              <div className="bg-white/5 p-6 rounded-2xl border border-white/10 mb-8 backdrop-blur-sm">
+                <p className="text-lg text-slate-200 leading-relaxed">
+                  {getResult().desc}
+                </p>
+              </div>
+              
+              <div className="bg-indigo-600 p-8 rounded-2xl mb-10 shadow-lg shadow-indigo-900/50">
+                <p className="text-white font-medium text-xl flex items-start gap-4 leading-relaxed">
+                  <Sparkles className="w-8 h-8 flex-shrink-0 text-indigo-200" /> 
+                  {getResult().action}
+                </p>
+              </div>
+
+              <button 
+                onClick={resetQuiz}
+                className="px-8 py-4 bg-white text-slate-900 font-black uppercase tracking-wider rounded-full hover:bg-slate-100 hover:scale-105 transition-all flex items-center gap-3 shadow-xl"
+              >
+                <RefreshCcw className="w-5 h-5" /> Refazer Simulação
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// --- APP PRINCIPAL ---
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('Panorama');
+
+  return (
+    <div className="min-h-screen bg-white font-sans selection:bg-indigo-200 text-slate-900">
+      <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">O Novo Consumidor <span className="text-indigo-600">BR</span></h1>
+            <p className="text-xs text-slate-500 font-bold mt-1 uppercase tracking-widest">Foresight Estratégico & Design de Futuros</p>
+          </div>
+          <div className="flex bg-slate-50 p-1.5 rounded-full border border-slate-200 shadow-inner">
+            {['Panorama', 'Análise CLA', 'Simulador'].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-300 ease-in-out ${
+                  activeTab === tab 
+                    ? 'bg-white text-indigo-700 shadow-md border border-slate-100' 
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+      
+      <main className="max-w-6xl mx-auto px-6 py-12 md:py-20 min-h-[80vh]">
+        {activeTab === 'Panorama' && <PanoramaTab />}
+        {activeTab === 'Análise CLA' && <CLATab />}
+        {activeTab === 'Simulador' && <SimulatorTab />}
+      </main>
+
+      <footer className="bg-white text-slate-700 py-16 border-t border-slate-200 mt-12 relative overflow-hidden">
+        {/* Elemento de design ao fundo */}
+        <div className="absolute bottom-0 right-0 w-[800px] h-[800px] bg-slate-50 rounded-full blur-3xl opacity-50 pointer-events-none -z-10 translate-x-1/3 translate-y-1/3"></div>
+
+        <div className="max-w-6xl mx-auto px-6 flex flex-col gap-12 relative z-10">
+          {/* Seção Superior: Autoria e Título */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-100 pb-8">
+            <div>
+              <p className="text-2xl font-black text-slate-900 mb-1 tracking-tight">O Novo Consumidor <span className="text-indigo-600">BR</span></p>
+              <p className="text-sm font-medium text-slate-500">Construído com base em Sinais Culturais e Inteligência de Mercado.</p>
+            </div>
+            <div className="text-left md:text-right bg-white p-5 rounded-2xl border border-slate-200 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)]">
+              <p className="text-sm font-bold text-slate-500 mb-1 uppercase tracking-widest">Elaborado por:</p>
+              <p className="text-xl font-black text-slate-900">Antonio Balduino Neto</p>
+              <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest mt-1">Especialista em Foresight Estratégico e Design de Futuros</p>
+            </div>
+          </div>
+
+          {/* Seção Inferior: Fontes e Imagem */}
+          <div className="flex flex-col lg:flex-row gap-12 items-center lg:items-stretch">
+            {/* Coluna da Imagem */}
+            <div className="w-full lg:w-5/12 flex flex-col">
+              <h4 className="text-sm font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-indigo-600" />
+                Fontes & Base de Dados
+              </h4>
+              <div className="flex-1 rounded-3xl overflow-hidden border border-slate-200 shadow-sm bg-white p-6 flex items-center justify-center hover:border-indigo-300 transition-colors">
+                <img 
+                  src="https://i.postimg.cc/VNyVhSL5/Fontes.png" 
+                  alt="Logos das fontes parceiras: FGV, Serasa Experian, Globo e Box1824" 
+                  className="w-full max-w-[300px] h-auto object-contain mix-blend-multiply"
+                />
+              </div>
+            </div>
+            
+            {/* Coluna das Notas Explicativas */}
+            <div className="w-full lg:w-7/12 flex flex-col justify-center">
+              <div className="space-y-4 text-sm text-slate-600 leading-relaxed bg-slate-50/80 p-8 rounded-3xl border border-slate-100 h-full shadow-sm">
+                <p>
+                  <strong className="text-slate-900 text-base font-black">Nota Metodológica:</strong><br/>
+                  Este infográfico interativo e seus cenários simulados foram sintetizados a partir do cruzamento de dados, estudos de comportamento e painéis estratégicos, garantindo embasamento quantitativo e qualitativo para o Design de Futuros.
+                </p>
+                
+                <ul className="space-y-4 list-none mt-6">
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 flex-shrink-0"></div>
+                    <p>
+                      <strong className="text-slate-900">FGV In Company (Macroeconomia):</strong> 
+                      <span className="ml-1">Fundamenta o contexto do custo de capital, aperto do crédito e restrição da renda disponível que trava o consumo por impulso.</span>
+                    </p>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 flex-shrink-0"></div>
+                    <p>
+                      <strong className="text-slate-900">Serasa Experian (Mosaic Insights):</strong> 
+                      <span className="ml-1">Mapeia a pirâmide social brasileira em clusters precisos, evidenciando o crescimento da "Economia Prateada" e os desafios de retenção.</span>
+                    </p>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 flex-shrink-0"></div>
+                    <p>
+                      <strong className="text-slate-900">Globo (Tendências 2026):</strong> 
+                      <span className="ml-1">Aponta os sinais emergentes, o nascimento do Policonsumidor, a delegação emocional para a IA e a necessidade vital por "Terceiros Lugares".</span>
+                    </p>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <div className="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 flex-shrink-0"></div>
+                    <p>
+                      <strong className="text-slate-900">Box1824 (A Alma do Consumo):</strong> 
+                      <span className="ml-1">Traz a perspectiva antropológica de que o consumo deixou de ser uma mera transação para se tornar uma linguagem de identidade e pertencimento.</span>
+                    </p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Basic Tailwind Keyframes via generic style injection for smooth rendering */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+          animation: fadeIn 0.6s ease-out forwards;
+        }
+      `}} />
+    </div>
+  );
+}
